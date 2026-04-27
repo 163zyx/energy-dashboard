@@ -50,7 +50,7 @@ const tableData = getMeterListData()
 const scatterData = getHealthScatterData()
 
 // 计算平均通信成功率
-const avgCommRate = tableData.reduce((sum, item) => sum + parseFloat(item.commRate), 0) / tableData.length
+const avgCommRate = tableData.length > 0 ? tableData.reduce((sum, item) => sum + parseFloat(item.commRate), 0) / tableData.length : 0
 
 // 通信成功率仪表盘配置
 const gaugeOption = {
