@@ -20,6 +20,11 @@
     </div>
 
     <div class="card chart-card">
+      <h3>通信成功率仪表盘</h3>
+      <BaseChart :option="gaugeOption" height="300px" />
+    </div>
+
+    <div class="card chart-card">
       <h3>电表健康度散点图 (缺失次数 vs 告警频率)</h3>
       <BaseChart :option="scatterOption" height="380px" />
     </div>
@@ -43,6 +48,91 @@ import { BASE_OPTION, CHART_COLORS, formatNumber } from '../utils/chart'
 
 const tableData = getMeterListData()
 const scatterData = getHealthScatterData()
+
+// 计算平均通信成功率
+const avgCommRate = tableData.reduce((sum, item) => sum + parseFloat(item.commRate), 0) / tableData.length
+
+// 通信成功率仪表盘配置
+const gaugeOption = {
+  ...BASE_OPTION,
+  tooltip: {
+    ...BASE_OPTION.tooltip,
+    formatter: '{a} <br/>{b}: {c}%'
+  },
+  series: [{
+    name: '通信成功率',
+    type: 'gauge',
+    radius: '90%',
+    startAngle: 180,
+    endAngle: 0,
+    min: 0,
+    max: 100,
+    splitNumber: 10,
+    axisLine: {
+      lineStyle: {
+        width: 20,
+        color: [
+          [0.95, '#ef4444'],
+          [0.99, '#f59e0b'],
+          [1, '#10b981']
+        ]
+      }
+    },
+    pointer: {
+      icon: 'path://M12.8,0.7l12,40.1H0.7L12.8,0.7z',
+      length: '12%',
+      width: 20,
+      offsetCenter: [0, '-60%'],
+      itemStyle: {
+        color: 'auto'
+      }
+    },
+    axisTick: {
+      length: 12,
+      lineStyle: {
+        color: 'auto',
+        width: 2
+      }
+    },
+    splitLine: {
+      length: 20,
+      lineStyle: {
+        color: 'auto',
+        width: 5
+      }
+    },
+    axisLabel: {
+      color: '#464646',
+      fontSize: 16,
+      distance: -60,
+      formatter: function (value) {
+        if (value === 0) {
+          return '0%';
+        } else if (value === 100) {
+          return '100%';
+        }
+        return '';
+      }
+    },
+    title: {
+      offsetCenter: [0, '-10%'],
+      fontSize: 14
+    },
+    detail: {
+      fontSize: 32,
+      offsetCenter: [0, '-35%'],
+      valueAnimation: true,
+      formatter: function (value) {
+        return value.toFixed(1) + '%';
+      },
+      color: 'auto'
+    },
+    data: [{
+      value: avgCommRate,
+      name: '通信成功率'
+    }]
+  }]
+}
 
 const scatterOption = {
   ...BASE_OPTION,
